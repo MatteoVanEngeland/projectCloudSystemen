@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.letsencrypt.acme.email=s165082@ap.be"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+
+  app:
+    build: .
+    container_name: gusto-italiano
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.gusto.rule=Host(`matteozijnapp.crabdance.com`)"
+      - "traefik.http.routers.gusto.entrypoints=websecure"
+      - "traefik.http.routers.gusto.tls.certresolver=letsencrypt"
