@@ -3,8 +3,8 @@ import { Request } from "express";
 import { Cart, CartItem, Pizza, User, Review, Guest } from "./types/interface";
 import bcrypt from "bcrypt";
 import * as jwt from "jsonwebtoken";
-const jsonMenuData: Pizza[] = require("./data/menu.json");
-const jsonReviewsData: Review[] = require("./data/reviews.json");
+const jsonMenuData: Pizza[] = require("../data/menu.json");
+const jsonReviewsData: Review[] = require("../data/reviews.json");
 
 export const MONGODB_URI =
   typeof process.env.MONGO_URI === "string" ? process.env.MONGO_URI : "";
@@ -151,7 +151,7 @@ export async function emailCheck(email: string): Promise<boolean> {
   return user ? true : false;
 }
 
-export function passwCheck(password: string, confirmPassw: string): boolean{
+export function passwCheck(password: string, confirmPassw: string): boolean {
   return password !== confirmPassw ? true : false;
 }
 
@@ -161,15 +161,13 @@ export async function createUser(
   phone: string,
   name: string
 ) {
-
   await userCollection.insertOne({
     email,
     password: await bcrypt.hash(password, saltRounds),
     phone,
     name,
-    role: "USER"
+    role: "USER",
   });
-
 }
 
 //Bestelfuncties
@@ -195,10 +193,10 @@ export async function addPizzaToCartHandler(req: Request) {
 
   const cart = req.session.cart as Cart;
 
-if (req.user?._id) {
-  req.session.cart.userId = req.user._id;
-  delete req.session.cart.guestId;
-}
+  if (req.user?._id) {
+    req.session.cart.userId = req.user._id;
+    delete req.session.cart.guestId;
+  }
 
   const newItem: CartItem = {
     name: pizza,
@@ -215,10 +213,7 @@ if (req.user?._id) {
     cart.items.push(newItem);
   }
 
-  cart.totalPrice = cart.items.reduce(
-    (sum, i) => sum + i.price * i.amount,
-    0
-  );
+  cart.totalPrice = cart.items.reduce((sum, i) => sum + i.price * i.amount, 0);
 }
 
 export function updateAmountInEjs(
