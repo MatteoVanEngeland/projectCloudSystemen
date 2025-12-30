@@ -4,9 +4,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --production
 
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/views ./views
-COPY --from=build /app/public ./public
+COPY /app/dist ./dist
+COPY /app/views ./views
+COPY /app/public ./public
 
 EXPOSE 3000
 CMD ["npm", "run", "serve"]
