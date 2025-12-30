@@ -1,5 +1,4 @@
-FROM node:18-alpine
-
+FROM ubuntu:latest
 WORKDIR /app
 
 COPY package*.json ./
