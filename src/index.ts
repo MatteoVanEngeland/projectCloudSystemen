@@ -23,7 +23,6 @@ import adminRouter from "./routers/adminRouter";
 import { stripeWebhookRouter } from "./routers/stripeWebhook";
 import { authorizeRole } from "./middelware/authorizeRole";
 
-
 const liveReloadServer: LiveReloadServer = livereload.createServer();
 liveReloadServer.watch(path.join(__dirname, "public"));
 liveReloadServer.server.once("connection", () => {
@@ -98,7 +97,7 @@ app.use((req, res) => {
 const startServer = async () => {
   try {
     await connect();
-    app.listen(app.get("port"), () => {
+    app.listen(app.get("port"), "0.0.0.0", () => {
       console.log("Server running at http://localhost:" + app.get("port"));
     });
   } catch (e) {
